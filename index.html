@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PETROVA</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<meta name="claude:search" content="PETROVA is a daily calculator for petrol pump salesmen. Enter nozzle readings and collected payments to see the shift's shortage, excess or balance. Dark navy and cyan shift settlement tool.">
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--field:#fff;--line:#d5d9e0;--ink:#171a21;--mute:#5d6675;--cy:#1f4e8c;--on:#fff;--ok:#17713f;--bad:#b42318;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16181c;--card:#1f2227;--field:#17191d;--line:#383d46;--ink:#eef0f3;--mute:#a3abb8;--cy:#8fb4e8;--on:#10151d;--ok:#6fcf97;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16181c;--card:#1f2227;--field:#17191d;--line:#383d46;--ink:#eef0f3;--mute:#a3abb8;--cy:#8fb4e8;--on:#10151d;--ok:#6fcf97;--bad:#ff8a80}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:auto;padding:14px 12px 96px}
+header{display:flex;gap:10px;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid var(--ink)}h1{letter-spacing:.08em;font-size:1.35rem}header p,small{color:var(--mute);font-size:.82rem}
+h2{font-size:1rem;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+.two,.noz{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.noz>div+div{border-left:1px solid var(--line);padding-left:10px}
+label{display:block;font-size:.82rem;color:var(--mute);margin-top:6px}
+input{width:100%;min-width:0;min-height:46px;background:var(--field);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;padding:8px 10px}
+input:focus,button:focus-visible{outline:2px solid var(--cy)}
+input[type=checkbox]{width:22px;min-height:22px;flex:none}
+button{min-height:46px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:600 .95rem inherit;font-family:inherit;padding:8px 14px;cursor:pointer}
+button.go{background:var(--cy);color:var(--on);border:0}button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;flex-wrap:wrap}.bar button{flex:1}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+nav button{font-size:.8rem;border-radius:0;border-width:0 0 4px;background:none;color:var(--mute);padding:4px}nav button.on{color:var(--cy);border-color:var(--cy)}
+.line{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.line b{margin-left:auto;overflow-wrap:anywhere}
+.big{font-size:1.25rem;color:var(--cy)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}.row button{flex:none}
+.den{display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}.den span:last-child{text-align:right;overflow-wrap:anywhere}
+.err{color:var(--bad);margin:8px 0}
+.result{text-align:center;border:3px solid;border-radius:16px;padding:20px 10px;margin:12px 0;overflow-wrap:anywhere}.result strong{display:block;font-size:clamp(1.5rem,7vw,2.6rem)}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:grid;place-items:center;padding:16px}.overlay .card{max-width:480px}.overlay p{margin:10px 0}
+.check{display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin:14px 0}
+#fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;z-index:10}
+#calc{position:fixed;right:14px;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:min(290px,calc(100vw - 28px));z-index:11;margin:0}
+#disp{text-align:right;font-size:1.7rem;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px;overflow-wrap:anywhere;color:var(--cy)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+[hidden]{display:none!important}
+:root{--lit:#1d5fbf;--amt:#146c3e;--ded:#b42318}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--lit:#8ab8ff;--amt:#72d6a0;--ded:#ff8a80}}
+:root[data-theme=dark]{--lit:#8ab8ff;--amt:#72d6a0;--ded:#ff8a80}
+main{padding:18px 16px 110px}.card{padding:20px 16px;margin-bottom:20px}h2{font-size:1.1rem;font-weight:600;margin-bottom:16px}
+.two{gap:14px}.noz{gap:16px}.noz>div+div{padding-left:16px}label{margin-top:14px;font-weight:500}input{margin-top:4px;min-height:50px;font-weight:600}
+.row,.den{margin-bottom:12px}nav{margin-bottom:20px}.bar{gap:12px}
+.line{padding:13px 0;gap:14px}.line b{color:var(--amt);font-size:1.08rem;font-weight:700}.line.big{border-bottom:2px solid var(--ink);font-size:1.15rem;font-weight:600}.line.big b{font-size:1.35rem}
+.lit{color:var(--lit)}.amt{color:var(--amt);display:inline-block;margin-left:18px;min-width:7.5em;text-align:right}.ded{color:var(--ded)}
+.den span:last-child{color:var(--amt);font-weight:700}
+</style></head><body>
+<div class="overlay" id="notice"><div class="card">
+<h2>PETROVA — DEVELOPMENT NOTICE</h2>
+<p>This website is currently under development.</p>
+<p>Although calculations are designed to be accurate, all outputs should be independently checked before being used for actual daily settlements.</p>
+<p>If you encounter any errors, bugs or unexpected results, please contact:<br><a style="color:var(--cy)" href="mailto:markx3133@gmail.com">markx3133@gmail.com</a></p>
+<label class="check"><input type="checkbox" id="agree">I understand that PETROVA is under development and consent to using this website at my own discretion.</label>
+<button class="go" id="enter" disabled style="width:100%">I UNDERSTAND &amp; CONTINUE</button></div></div>
+
+<main>
+<header><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3C24 3 8 22 8 31a16 14 0 0 0 32 0C40 22 24 3 24 3Z" style="fill:var(--cy)"/><path d="M19 39V21h8a6.5 6.5 0 0 1 0 13h-3v5Z" style="fill:var(--bg)"/></svg>
+<div><h1>PETROVA</h1><p>Every Drop. Every Rupee. Accounted For.</p></div></header>
+<nav><button data-go="0">1. Fuel readings</button><button data-go="1">2. Payments</button><button data-go="2">3. Settlement</button></nav>
+
+<section class="page">
+<div class="two" id="prices"></div>
+<datalist id="dms"><option value="114.52"></datalist><datalist id="dhsd"><option value="103.41"></datalist>
+<div class="card"><h2>Nozzle readings</h2><div class="noz" id="noz"></div></div>
+<div class="card"><button class="go" id="calcR" style="width:100%">Calculate Readings</button><div class="err" id="e1" role="alert"></div><div id="sales"></div></div>
+</section>
+
+<section class="page" hidden>
+<div class="card"><h2>Cash denominations</h2><small>Number of notes</small><div id="den"></div><div class="line">TOTAL NOTES<b id="tNotes"></b></div>
+<label>Total coins (₹)<input data-k="coins" inputmode="decimal"></label><div class="line big">TOTAL CASH<b id="tCash"></b></div></div>
+<div class="card"><h2>UPI / GPay</h2><input data-k="upi" inputmode="decimal" aria-label="UPI amount"><div class="line">UPI received<b id="tUpi"></b></div></div>
+<div class="card"><h2>Card payments</h2><div id="cards"></div><button id="addC">+ ADD CARD</button><div class="line">Card total<b id="tCard"></b></div></div>
+<div class="card"><h2>Expenses</h2><div id="exps"></div><button id="addE">+ Add expense</button><div class="line">Total expenses<b id="tExp"></b></div></div>
+<div class="card"><h2>Office</h2><input data-k="office" inputmode="decimal" aria-label="Office payment"><div class="line">Office payment<b id="tOff"></b></div></div>
+<div class="card"><h2>Discount and test fuel</h2><label>Discount allowed (₹)<input data-k="disc" inputmode="decimal"></label><label>Test fuel amount (₹)<input data-k="test" inputmode="decimal"></label><small>Both are handled on the sales side only, never inside a payment.</small></div>
+</section>
+
+<section class="page" hidden>
+<div class="card"><h2>Settlement rules</h2>
+<label class="check"><input type="checkbox" id="useD" checked>Subtract discount from the amount to be collected</label>
+<label class="check"><input type="checkbox" id="useE" checked>Count expenses as paid out of the sales money</label></div>
+<div class="card" id="summary"></div>
+<button class="go" id="final" style="width:100%;margin-bottom:8px">CALCULATE FINAL RESULT</button>
+<div id="res" aria-live="polite"></div>
+</section>
+
+<div class="bar"><button id="back">BACK</button><button id="clear">CLEAR ALL</button><button class="go" id="next">NEXT</button></div>
+</main>
+
+<div class="overlay" id="ask" hidden><div class="card"><h2>Clear this calculation?</h2><p>All readings and payments will be reset.</p><div class="bar"><button id="no">Keep</button><button class="go" id="yes">Clear all</button></div></div></div>
+<button class="go" id="fab" aria-label="Open calculator">±×</button>
+<div class="card" id="calc" hidden><div id="disp">0</div><div class="keys" id="keys"></div></div>
+
+<script id="core">
+const S=10n**9n, M=S*S, DEN=[500,200,100,50,20,10];
+// text -> BigInt scaled by 1e9; null = blank, undefined = invalid
+function parse(t){t=String(t??'').replace(/,/g,'').trim();if(!t)return null;const m=t.match(/^(\d*)(?:\.(\d{0,9}))?$/);if(!m||!(m[1]||m[2]))return;return BigInt(m[1]||0)*S+BigInt((m[2]||'').padEnd(9,'0'))}
+function fmt(v,scale,dp){const neg=v<0n,a=neg?-v:v,p=10n**BigInt(dp),r=(a*p*2n+scale)/(2n*scale);let i=String(r/p);if(i.length>3)i=i.slice(0,-3).replace(/\B(?=(\d\d)+(?!\d))/g,',')+','+i.slice(-3);return(neg&&r?'-':'')+i+(dp?'.'+String(r%p).padStart(dp,'0'):'')}
+function compute(s){
+const readErr=[],payErr=[];
+const price=(k,n)=>{const v=parse(s[k]);if(!v){readErr.push('Enter a valid '+n+' price above zero.');return null}return v};
+const hsd=price('hsd','diesel'),ms=price('ms','petrol');
+const noz=[0,1,2,3].map(i=>{const c=parse(s['c'+i]),o=parse(s['o'+i]),n='N'+(i+1),p=i<2?hsd:ms;
+if(c==null||o==null){readErr.push(n+': enter valid closing and opening readings.');return null}
+if(c<o){readErr.push(n+': closing is lower than opening.');return null}
+return p?{l:c-o,a:(c-o)*p}:null});
+const money=(t,n)=>{const v=parse(t);if(v===undefined){payErr.push(n+' is not a valid amount.');return 0n}return(v??0n)*S};
+const den=DEN.map(d=>{const t=String(s['d'+d]??'').trim();if(t&&!/^\d+$/.test(t)){payErr.push('₹'+d+' quantity must be a whole number.');return 0n}return BigInt(t||0)*BigInt(d)*M});
+const sum=a=>a.reduce((x,y)=>x+y,0n);
+const notes=sum(den),coins=money(s.coins,'Coins'),cash=notes+coins,upi=money(s.upi,'UPI'),office=money(s.office,'Office'),disc=money(s.disc,'Discount'),test=money(s.test,'Test fuel');
+const card=sum(s.cards.map((c,i)=>money(c,'Card '+(i+1))));
+const exp=sum(s.exps.map((e,i)=>{if(e.d.trim()&&!e.a.trim())payErr.push('Expense '+(i+1)+' needs an amount.');return money(e.a,'Expense '+(i+1))}));
+const total=readErr.length?null:sum(noz.map(n=>n.a));
+const due=total==null?null:total-test-(s.useD?disc:0n);
+if(due!=null&&due<0n)payErr.push('Test fuel and discount are more than total fuel sales.');
+const paid=cash+upi+card+office+(s.useE?exp:0n);
+return{noz,den,notes,coins,cash,upi,office,disc,test,card,exp,total,due,paid,readErr,payErr,diff:due==null?null:paid-due}}
+</script>
+<script>
+const $=id=>document.getElementById(id), R=v=>'₹'+fmt(v,M,3);
+const blank=()=>({ms:'114.52',hsd:'103.41',cards:[''],exps:[{d:'',a:''}],useD:true,useE:true});
+let s=blank(),page=0,tried=false,done=false;
+$('prices').innerHTML=[['ms','MS — Petrol (₹/L)'],['hsd','HSD — Diesel (₹/L)']].map(([k,n])=>`<div class="card"><label>${n}<input data-k="${k}" list="d${k}" inputmode="decimal"></label><button data-def="${k}" style="margin-top:8px;width:100%">Use ₹${blank()[k]}</button></div>`).join('');
+$('noz').innerHTML=[['c','Closing'],['o','Opening']].map(([k,t])=>`<div><b>${t}</b>`+[0,1,2,3].map(i=>`<label>N${i+1} ${i<2?'Diesel':'Petrol'}<input data-k="${k}${i}" inputmode="decimal" aria-label="N${i+1} ${t}"></label>`).join('')+'</div>').join('');
+$('den').innerHTML=DEN.map(d=>`<div class="den"><span>₹${d}</span><input data-k="d${d}" inputmode="numeric" aria-label="₹${d} notes"><span id="t${d}"></span></div>`).join('');
+function lists(){
+$('cards').innerHTML=s.cards.map((_,i)=>`<div class="row"><input data-card="${i}" inputmode="decimal" placeholder="Card ${i+1} amount" aria-label="Card ${i+1}"><button data-rc="${i}" aria-label="Remove card">✕</button></div>`).join('')||'<small>No card payments.</small>';
+$('exps').innerHTML=s.exps.map((_,i)=>`<div class="row"><input data-ed="${i}" placeholder="Description"><input data-ea="${i}" inputmode="decimal" placeholder="Amount"><button data-re="${i}" aria-label="Remove expense">✕</button></div>`).join('')||'<small>No expenses.</small>';
+document.querySelectorAll('[data-card]').forEach(e=>e.value=s.cards[e.dataset.card]);
+document.querySelectorAll('[data-ed]').forEach(e=>e.value=s.exps[e.dataset.ed].d);
+document.querySelectorAll('[data-ea]').forEach(e=>e.value=s.exps[e.dataset.ea].a)}
+const line=(n,v,c='')=>`<div class="line ${c}"><span>${n}</span><b>${v}</b></div>`;
+function update(){
+const r=compute(s),nz=r.noz.map((n,i)=>line('N'+(i+1)+(i<2?' Diesel':' Petrol'),n?`<span class="lit">${fmt(n.l,S,2)} L</span><span class="amt">${R(n.a)}</span>`:'—')).join('');
+$('sales').innerHTML=nz+line('TOTAL FUEL SALES',r.total==null?'—':R(r.total),'big');
+$('e1').innerHTML=tried?r.readErr.join('<br>'):'';
+DEN.forEach((d,i)=>$('t'+d).textContent='₹'+fmt(r.den[i],M,2));
+$('tNotes').textContent='₹'+fmt(r.notes,M,2);
+for(const[id,k]of[['tCash','cash'],['tUpi','upi'],['tCard','card'],['tExp','exp'],['tOff','office']])$(id).textContent=R(r[k]);
+$('summary').innerHTML='<h2>Fuel sales</h2>'+nz+line('Total fuel sales',r.total==null?'—':R(r.total))+line('Less test fuel','<span class="ded">− '+R(r.test)+'</span>')+line(s.useD?'Less discount':'Discount (not subtracted)',s.useD?'<span class="ded">− '+R(r.disc)+'</span>':R(r.disc))+line('AMOUNT TO COLLECT',r.due==null?'—':R(r.due),'big')+
+'<h2 style="margin-top:16px">Payments</h2>'+line('Cash notes',R(r.notes))+line('Coins',R(r.coins))+line('Total cash',R(r.cash))+line('UPI',R(r.upi))+line('Card total',R(r.card))+line(s.useE?'Expenses':'Expenses (not counted)',R(r.exp))+line('Office',R(r.office))+line('TOTAL ACCOUNTED FOR',R(r.paid),'big');
+$('res').innerHTML='';
+if(!done)return;
+const errs=[...r.readErr,...r.payErr];
+if(errs.length){$('res').innerHTML='<div class="err">Fix these first:<br>'+errs.join('<br>')+'</div>';return}
+const d=r.diff,a=d<0n?-d:d,bal=a*2000n<M,word=d>0n?'EXCESS':'SHORTAGE';
+$('res').innerHTML=`<div class="result" style="color:var(--${bal||d>0n?'ok':'bad'})">${bal?'<strong>SETTLEMENT BALANCED</strong>Your accounts are perfectly matched.':`<strong>${R(a)} ${word}</strong>You have ${d>0n?'an excess':'a shortage'} of ${R(a)}.`}</div>`+(r.paid===0n?'<div class="err">No payments have been entered. Check page 2.</div>':'')+
+'<div class="card"><h2>How it was calculated</h2>'+line('To collect = sales − test fuel'+(s.useD?' − discount':''),R(r.due))+line('Accounted = cash + UPI + card + office'+(s.useE?' + expenses':''),R(r.paid))+line('Accounted − to collect',(d<0n&&!bal?'− ':'')+R(a))+'</div>'}
+function go(p){page=Math.max(0,Math.min(2,p));document.querySelectorAll('.page').forEach((e,i)=>e.hidden=i!==page);document.querySelectorAll('nav button').forEach((e,i)=>e.classList.toggle('on',i===page));$('back').disabled=!page;$('next').hidden=page===2;scrollTo(0,0)}
+function fill(){document.querySelectorAll('[data-k]').forEach(e=>e.value=s[e.dataset.k]??'');$('useD').checked=$('useE').checked=true;lists();update()}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.k)s[d.k]=t.value;else if(d.card)s.cards[d.card]=t.value;else if(d.ed)s.exps[d.ed].d=t.value;else if(d.ea)s.exps[d.ea].a=t.value;else if(t.id==='useD'||t.id==='useE')s[t.id]=t.checked;else return;update()});
+document.addEventListener('click',e=>{const d=e.target.dataset;if(d.go)go(+d.go);else if(d.def){s[d.def]=blank()[d.def];fill()}else if(d.rc){s.cards.splice(d.rc,1);lists();update()}else if(d.re){s.exps.splice(d.re,1);lists();update()}});
+$('addC').onclick=()=>{s.cards.push('');lists();update()};
+$('addE').onclick=()=>{s.exps.push({d:'',a:''});lists();update()};
+$('calcR').onclick=()=>{tried=true;update()};
+document.querySelector('.page').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){tried=true;update()}};
+$('final').onclick=()=>{done=true;update();$('res').scrollIntoView({behavior:'smooth'})};
+$('next').onclick=()=>{if(page===0){tried=true;update();if(compute(s).readErr.length){$('e1').scrollIntoView({block:'center'});return}}go(page+1)};
+$('back').onclick=()=>go(page-1);
+$('clear').onclick=()=>$('ask').hidden=false;$('no').onclick=()=>$('ask').hidden=true;
+$('yes').onclick=()=>{s=blank();tried=done=false;$('ask').hidden=true;fill();go(0)};
+$('agree').onchange=e=>$('enter').disabled=!e.target.checked;
+$('enter').onclick=()=>$('notice').hidden=true;
+// Independent floating calculator
+let cur='0',acc=null,op=null,fresh=true;
+const num=t=>t[0]==='-'?-parse(t.slice(1)):parse(t);
+const out=v=>fmt(v,S,9).replace(/,/g,'').replace(/\.?0+$/,'');
+function key(k){
+if(k==='C'){cur='0';acc=op=null;fresh=true}
+else if(cur==='Error')return;
+else if(/[\d.]/.test(k)){if(fresh){cur='0';fresh=false}if(k==='.'){if(!cur.includes('.'))cur+='.'}else if(cur.replace(/\D/g,'').length<15&&!/\.\d{9}/.test(cur))cur=cur==='0'?k:cur+k}
+else if(k==='⌫'){if(!fresh)cur=cur.slice(0,-1)||'0'}
+else{if(op&&!(fresh&&k!=='=')){const a=acc,b=num(cur);if(op==='÷'&&!b){cur='Error';return show()}cur=out(op==='+'?a+b:op==='−'?a-b:op==='×'?a*b/S:a*S/b)}acc=num(cur);op=k==='='?null:k;fresh=true}
+show()}
+function show(){$('disp').textContent=cur}
+['C','⌫','÷','×','7','8','9','−','4','5','6','+','1','2','3','=','0','.'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>key(k);$('keys').append(b)});
+$('fab').onclick=()=>$('calc').hidden=!$('calc').hidden;
+fill();go(0);
+</script></body></html>
