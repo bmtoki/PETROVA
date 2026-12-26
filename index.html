@@ -47,7 +47,15 @@ main{padding:18px 16px 110px}.card{padding:20px 16px;margin-bottom:20px}h2{font-
 .line{padding:13px 0;gap:14px}.line b{color:var(--amt);font-size:1.08rem;font-weight:700}.line.big{border-bottom:2px solid var(--ink);font-size:1.15rem;font-weight:600}.line.big b{font-size:1.35rem}
 .lit{color:var(--lit)}.amt{color:var(--amt);display:inline-block;margin-left:18px;min-width:7.5em;text-align:right}.ded{color:var(--ded)}
 .den span:last-child{color:var(--amt);font-weight:700}
+#splash{position:fixed;inset:0;z-index:30;background:var(--bg);display:grid;place-content:center;text-align:center;padding:16px;animation:bye .3s ease 2s forwards}
+#splash b{font-size:clamp(2.2rem,11vw,3.6rem);letter-spacing:.14em;animation:rise .6s ease both}
+#splash span{position:absolute;left:0;right:0;bottom:min(2in,24vh);color:var(--mute);letter-spacing:.18em;animation:rise .6s ease .2s both}
+#splash span i{font-style:italic}#splash span strong{font-weight:700;color:var(--ink)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash b,#splash span{animation:none}}
 </style></head><body>
+<div id="splash" aria-hidden="true"><b>PETROVA</b><span><i>by</i> <strong>KIIŮNIIX</strong></span></div>
 <div class="overlay" id="notice"><div class="card">
 <h2>PETROVA — DEVELOPMENT NOTICE</h2>
 <p>This website is currently under development.</p>
