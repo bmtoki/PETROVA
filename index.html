@@ -54,6 +54,10 @@ main{padding:18px 16px 110px}.card{padding:20px 16px;margin-bottom:20px}h2{font-
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes bye{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#splash b,#splash span{animation:none}}
+#noz b{display:block;line-height:24px;white-space:nowrap}
+#tcol[hidden]+div{border-left:0;padding-left:0}
+#noz.test{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:8px}#noz.test>div+div{padding-left:8px}#noz.test input{padding:8px 5px}#noz.test #tcol b{font-size:.78rem}
+.card.rd{padding-left:10px;padding-right:10px}
 </style></head><body>
 <div id="splash" aria-hidden="true"><b>PETROVA</b><span><i>by</i> <strong>KIIŮNIIX</strong></span></div>
 <div class="overlay" id="notice"><div class="card">
@@ -72,8 +76,7 @@ main{padding:18px 16px 110px}.card{padding:20px 16px;margin-bottom:20px}h2{font-
 <section class="page">
 <div class="two" id="prices"></div>
 <datalist id="dms"><option value="114.52"></datalist><datalist id="dhsd"><option value="103.41"></datalist>
-<div class="card"><h2>Nozzle readings</h2><div class="noz" id="noz"></div></div>
-<div class="card"><button id="testBtn" style="width:100%" aria-controls="testBox">+ TEST FUEL</button><div id="testBox" hidden><small>Enter litres and the amount fills in from the fuel price. Type an amount only if it differs.</small><div class="noz" id="tgrid"></div><div class="line">Test fuel total<b id="tTest"></b></div></div></div>
+<div class="card rd"><h2>Nozzle readings</h2><div class="noz" id="noz"></div><button id="testBtn" style="width:100%;margin-top:16px">+ TEST FUEL</button></div>
 <div class="card"><button class="go" id="calcR" style="width:100%">Calculate Readings</button><div class="err" id="e1" role="alert"></div><div id="sales"></div></div>
 </section>
 
@@ -121,9 +124,10 @@ const den=DEN.map(d=>{const t=String(s['d'+d]??'').trim();if(t&&!/^\d+$/.test(t)
 const sum=a=>a.reduce((x,y)=>x+y,0n);
 const notes=sum(den),coins=money(s.coins,'Coins'),cash=notes+coins,upi=money(s.upi,'UPI'),office=money(s.office,'Office'),disc=money(s.disc,'Discount');
 let test=0n,testL=0n;
-if(s.testOn)for(let i=0;i<8;i++){const l=parse(s['tl'+i]),a=parse(s['ta'+i]),p=i%4<2?hsd:ms;
-if(l===undefined||a===undefined){readErr.push('Test fuel, Pump '+(i<4?1:2)+' N'+(i%4+1)+': enter a valid number.');continue}
-testL+=l??0n;test+=a!=null?a*S:(l&&p?l*p:0n)}
+if(s.testOn)for(let i=0;i<4;i++){const l=parse(s['t'+i]),p=i<2?hsd:ms;
+if(l===undefined){readErr.push('Test fuel N'+(i+1)+': enter valid litres.');continue}
+if(noz[i]&&(l??0n)>noz[i].l)readErr.push('N'+(i+1)+': test litres are more than the litres on the meter.');
+testL+=l??0n;if(l&&p)test+=l*p}
 const card=sum(s.cards.map((c,i)=>money(c,'Card '+(i+1))));
 const exp=sum(s.exps.map((e,i)=>{if(e.d.trim()&&!e.a.trim())payErr.push('Expense '+(i+1)+' needs an amount.');return money(e.a,'Expense '+(i+1))}));
 const total=readErr.length?null:sum(noz.map(n=>n.a));
@@ -134,11 +138,10 @@ return{testL,noz,den,notes,coins,cash,upi,office,disc,test,card,exp,total,due,pa
 </script>
 <script>
 const $=id=>document.getElementById(id), R=v=>'₹'+fmt(v,M,3);
-const blank=()=>({ms:'114.52',hsd:'103.41',cards:[''],exps:[{d:'',a:''}],useD:true,useE:true});
+const blank=()=>({t0:'5',t1:'5',t2:'5',t3:'5',ms:'114.52',hsd:'103.41',cards:[''],exps:[{d:'',a:''}],useD:true,useE:true});
 let s=blank(),page=0,tried=false,done=false;
 $('prices').innerHTML=[['ms','MS — Petrol (₹/L)'],['hsd','HSD — Diesel (₹/L)']].map(([k,n])=>`<div class="card"><label>${n}<input data-k="${k}" list="d${k}" inputmode="decimal"></label><button data-def="${k}" style="margin-top:8px;width:100%">Use ₹${blank()[k]}</button></div>`).join('');
-$('noz').innerHTML=[['c','Closing'],['o','Opening']].map(([k,t])=>`<div><b>${t}</b>`+[0,1,2,3].map(i=>`<label>N${i+1} ${i<2?'Diesel':'Petrol'}<input data-k="${k}${i}" inputmode="decimal" aria-label="N${i+1} ${t}"></label>`).join('')+'</div>').join('');
-$('tgrid').innerHTML=[0,1].map(q=>`<div><b>Pump ${q+1}</b>`+[0,1,2,3].map(i=>{const k=q*4+i,n=`Pump ${q+1} N${i+1}`;return`<label>N${i+1} ${i<2?'Diesel':'Petrol'}<input data-k="tl${k}" inputmode="decimal" placeholder="Litres" aria-label="${n} test litres"></label><input data-k="ta${k}" inputmode="decimal" aria-label="${n} test amount">`}).join('')+'</div>').join('');
+$('noz').innerHTML='<div id="tcol" hidden><b>Test/Ltrs</b>'+[0,1,2,3].map(i=>`<label>N${i+1}<input data-k="t${i}" inputmode="decimal" aria-label="N${i+1} test litres"></label>`).join('')+'</div>'+[['c','Closing'],['o','Opening']].map(([k,t])=>`<div><b>${t}</b>`+[0,1,2,3].map(i=>`<label>N${i+1} ${i<2?'Diesel':'Petrol'}<input data-k="${k}${i}" inputmode="decimal" aria-label="N${i+1} ${t}"></label>`).join('')+'</div>').join('');
 $('den').innerHTML=DEN.map(d=>`<div class="den"><span>₹${d}</span><input data-k="d${d}" inputmode="numeric" aria-label="₹${d} notes"><span id="t${d}"></span></div>`).join('');
 function lists(){
 $('cards').innerHTML=s.cards.map((_,i)=>`<div class="row"><input data-card="${i}" inputmode="decimal" placeholder="Card ${i+1} amount" aria-label="Card ${i+1}"><button data-rc="${i}" aria-label="Remove card">✕</button></div>`).join('')||'<small>No card payments.</small>';
@@ -148,16 +151,17 @@ document.querySelectorAll('[data-ed]').forEach(e=>e.value=s.exps[e.dataset.ed].d
 document.querySelectorAll('[data-ea]').forEach(e=>e.value=s.exps[e.dataset.ea].a)}
 const line=(n,v,c='')=>`<div class="line ${c}"><span>${n}</span><b>${v}</b></div>`;
 function update(){
-const r=compute(s),nz=r.noz.map((n,i)=>line('N'+(i+1)+(i<2?' Diesel':' Petrol'),n?`<span class="lit">${fmt(n.l,S,2)} L</span><span class="amt">${R(n.a)}</span>`:'—')).join('');
-$('sales').innerHTML=nz+line('TOTAL FUEL SALES',r.total==null?'—':R(r.total),'big');
+const r=compute(s),nz=r.noz.map((n,i)=>{const name='N'+(i+1)+(i<2?' Diesel':' Petrol'),t=s.testOn?(parse(s['t'+i])??0n):0n;
+if(!n||t>n.l)return line(name,'—');
+return line(name,`<span class="lit">${fmt(n.l-t,S,2)} L</span><span class="amt">${R(n.a-t*(parse(i<2?s.hsd:s.ms)??0n))}</span>`+(t?`<small style="display:block;text-align:right">${fmt(t,S,2)} L is test (meter shows ${fmt(n.l,S,2)} L)</small>`:''))}).join('');
+const L=r.noz.reduce((x,n)=>x+(n?n.l:0n),0n),pair=(l,a)=>`<span class="lit">${fmt(l,S,2)} L</span><span class="amt">${R(a)}</span>`,all=r.total==null?'—':pair(L-r.testL,r.total-r.test),note=r.testL&&r.total!=null?`<small style="display:block;margin-top:8px">Note: ${fmt(r.testL,S,2)} L (${R(r.test)}) is test fuel, already taken out of the figures above.</small>`:'';
+$('sales').innerHTML=nz+line('TOTAL FUEL SALES',all,'big')+note;
 $('e1').innerHTML=tried?r.readErr.join('<br>'):'';
 DEN.forEach((d,i)=>$('t'+d).textContent='₹'+fmt(r.den[i],M,2));
-$('testBox').hidden=!s.testOn;$('testBtn').textContent=s.testOn?'− REMOVE TEST FUEL':'+ TEST FUEL';
-for(let i=0;i<8;i++){const l=parse(s['tl'+i]),p=parse(i%4<2?s.hsd:s.ms);document.querySelector(`[data-k="ta${i}"]`).placeholder=l&&p?'₹'+fmt(l*p,M,3):'Amount ₹'}
-$('tTest').innerHTML=`<span class="lit">${fmt(r.testL,S,2)} L</span><span class="amt">${R(r.test)}</span>`;
+$('tcol').hidden=!s.testOn;$('noz').classList.toggle('test',!!s.testOn);$('testBtn').textContent=s.testOn?'− REMOVE TEST FUEL':'+ TEST FUEL';
 $('tNotes').textContent='₹'+fmt(r.notes,M,2);
 for(const[id,k]of[['tCash','cash'],['tUpi','upi'],['tCard','card'],['tExp','exp'],['tOff','office']])$(id).textContent=R(r[k]);
-$('summary').innerHTML='<h2>Fuel sales</h2>'+nz+line('Total fuel sales',r.total==null?'—':R(r.total))+line('Less test fuel','<span class="ded">− '+R(r.test)+'</span>')+line(s.useD?'Less discount':'Discount (not subtracted)',s.useD?'<span class="ded">− '+R(r.disc)+'</span>':R(r.disc))+line('AMOUNT TO COLLECT',r.due==null?'—':R(r.due),'big')+
+$('summary').innerHTML='<h2>Fuel sales</h2>'+nz+line('Total fuel sales',all)+note+line(s.useD?'Less discount':'Discount (not subtracted)',s.useD?'<span class="ded">− '+R(r.disc)+'</span>':R(r.disc))+line('AMOUNT TO COLLECT',r.due==null?'—':R(r.due),'big')+
 '<h2 style="margin-top:16px">Payments</h2>'+line('Cash notes',R(r.notes))+line('Coins',R(r.coins))+line('Total cash',R(r.cash))+line('UPI',R(r.upi))+line('Card total',R(r.card))+line(s.useE?'Expenses':'Expenses (not counted)',R(r.exp))+line('Office',R(r.office))+line('TOTAL ACCOUNTED FOR',R(r.paid),'big');
 $('res').innerHTML='';
 if(!done)return;
@@ -165,7 +169,7 @@ const errs=[...r.readErr,...r.payErr];
 if(errs.length){$('res').innerHTML='<div class="err">Fix these first:<br>'+errs.join('<br>')+'</div>';return}
 const d=r.diff,a=d<0n?-d:d,bal=a*2000n<M,word=d>0n?'EXCESS':'SHORTAGE';
 $('res').innerHTML=`<div class="result" style="color:var(--${bal||d>0n?'ok':'bad'})">${bal?'<strong>SETTLEMENT BALANCED</strong>Your accounts are perfectly matched.':`<strong>${R(a)} ${word}</strong>You have ${d>0n?'an excess':'a shortage'} of ${R(a)}.`}</div>`+(r.paid===0n?'<div class="err">No payments have been entered. Check page 2.</div>':'')+
-'<div class="card"><h2>How it was calculated</h2>'+line('To collect = sales − test fuel'+(s.useD?' − discount':''),R(r.due))+line('Accounted = cash + UPI + card + office'+(s.useE?' + expenses':''),R(r.paid))+line('Accounted − to collect',(d<0n&&!bal?'− ':'')+R(a))+'</div>'}
+'<div class="card"><h2>How it was calculated</h2>'+line('To collect = sales after test fuel'+(s.useD?' − discount':''),R(r.due))+line('Accounted = cash + UPI + card + office'+(s.useE?' + expenses':''),R(r.paid))+line('Accounted − to collect',(d<0n&&!bal?'− ':'')+R(a))+'</div>'}
 function go(p){page=Math.max(0,Math.min(2,p));document.querySelectorAll('.page').forEach((e,i)=>e.hidden=i!==page);document.querySelectorAll('nav button').forEach((e,i)=>e.classList.toggle('on',i===page));$('back').disabled=!page;$('next').hidden=page===2;scrollTo(0,0)}
 function fill(){document.querySelectorAll('[data-k]').forEach(e=>e.value=s[e.dataset.k]??'');$('useD').checked=$('useE').checked=true;lists();update()}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.k)s[d.k]=t.value;else if(d.card)s.cards[d.card]=t.value;else if(d.ed)s.exps[d.ed].d=t.value;else if(d.ea)s.exps[d.ea].a=t.value;else if(t.id==='useD'||t.id==='useE')s[t.id]=t.checked;else return;update()});
